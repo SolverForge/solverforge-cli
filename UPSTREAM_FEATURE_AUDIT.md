@@ -1,11 +1,11 @@
 # SolverForge Upstream Feature Audit
 
-Audit date: 2026-11-18
+Audit date: 2026-12-09
 
 This audit compares the current `solverforge-cli` scaffold surface against the
 live SolverForge upstream checkout at `/srv/lab/dev/solverforge/solverforge`
 and the crates.io release state. Generated projects now target the published
-SolverForge `0.31.2` release. Registry-only generated-app validation is the
+SolverForge `0.32.1` release. Registry-only generated-app validation is the
 release gate; `SF_USE_LOCAL_PATCHES=1` remains reserved for explicit future
 prerelease checks against sibling checkouts.
 
@@ -15,13 +15,13 @@ without turning the neutral scaffold into a domain-specific demo.
 
 ## Source Evidence
 
-- Published gate: `cargo info solverforge@0.31.2` resolves the published crate
-  on 2026-11-18, with Rust `1.95` and the `serde`, `console`, and
+- Published gate: `cargo info solverforge@0.32.1` resolves the published crate
+  on 2026-12-09, with Rust `1.95` and the `serde`, `console`, and
   `verbose-logging` features; `verbose-logging` is
   `[console, solverforge-console/verbose-logging]`, so the web, API, and CLI
   shells keep all three and the MCP shell enables only `serde`.
 - Upstream local checkout: the workspace and inter-crate dependency baseline is
-  `0.31.2`, with `v0.31.2` (`78889c3f`) at the checked-out release commit. The `0.19.0`
+  `0.32.1`, with `v0.32.1` (`ad67d2e0`) at the checked-out release commit. The `0.19.0`
   release made list variables the sole sequence and route model; the published
   `0.19.1` through `0.19.7` patch line carries the subsequent solver fixes.
 - Upstream `0.19.7..0.22.0` release surface: `0.19.8` through `0.19.14` are
@@ -248,6 +248,37 @@ without turning the neutral scaffold into a domain-specific demo.
   `time_budget_seconds`, the `list_completion` stage) are plan attributes, so
   `resolvedPhasePlan` carries them through its verbatim attribute projection
   without a template change.
+- Upstream `0.31.2..0.31.3` release surface: `BendableScore` implements
+  `ParseableScore`, so a planning solution can carry it. `generate score` and
+  `generate solution --score` accept `BendableScore<H, S>` with at least one
+  level of each kind; the generated weight helpers already go through
+  `Score::one_hard()` / `Score::one_soft()`.
+- Upstream `0.31.3..0.31.4` release surface: moves get frozen access to the
+  solution, `list_ruin_move_selector` gains `source_strategy = "contiguous"`
+  with `max_source_routes`, and `SolverScope::remaining_time()` replaces the
+  raw time limit. `check` and `config set` validate `solver.toml` with
+  `solverforge-config` `0.32.1`, so both keys are accepted; generated code
+  uses none of these.
+- Upstream `0.31.4..0.31.5` release surface: required assignments are placed
+  through the construction cursor, and the optional assignment pass gets its
+  exact time share. The phase-plan attribute `time_budget_seconds` becomes
+  `time_budget_ms`; `resolvedPhasePlan` copies attributes verbatim, so it
+  reaches generated apps with no template change.
+- Upstream `0.31.5..0.32.0` release surface: the scoring engine filters join
+  rows before retaining them and stores each retained key once.
+  `LoadBalance::loads()` now yields `(&K, i64)` entries; the `--balance`
+  skeleton hands the user a `&LoadBalance` and calls neither `loads()` nor
+  `load()`, so it compiles unchanged.
+- Upstream `0.32.0..0.32.1` release surface: list ruin recreate tries the
+  lists near the removed elements, list moves run without undo journals,
+  local search skips trials that only reverse whole lists or rebuild ruined
+  lists unchanged, and k-opt stops emitting one-element-segment reversals.
+  `savings_feasible_shared_by_metric_class = true` is a new optional
+  `#[planning_list_variable]` attribute; the CLI does not write it. Entity
+  pins are read through `PlanningSolution::is_entity_pinned`, which the
+  macros generate, and `EntityDescriptor::with_pin_predicate`,
+  `is_pinned` and `has_pin_predicate` are removed; generated code calls none
+  of them. All four shells compile against `0.32.1` with no template change.
 - Upstream `0.24.0..0.25.0` release surface (source-carrying, breaking):
   configuration semantics made literal and validated, partitioned search run by
   the framework, the `auto` parallel-evaluation policy, and construction and
@@ -281,7 +312,7 @@ without turning the neutral scaffold into a domain-specific demo.
   `scalar_groups`, `ScalarGroup::assignment`, grouped scalar construction with
   `group_name`, `construction_obligation = "assign_when_candidate_exists"`, and
   `grouped_scalar_move_selector`.
-- CLI coverage today: the scaffold targets `solverforge 0.31.2`, exposes the
+- CLI coverage today: the scaffold targets `solverforge 0.32.1`, exposes the
   `web`, `api`, `cli`, and `mcp` shells, and includes the retained
   `SolverManager` lifecycle, typed SSE, snapshots, analysis,
   pause/resume/cancel/delete, generated `solverforge.app.toml`, scalar/list
@@ -382,6 +413,7 @@ without turning the neutral scaffold into a domain-specific demo.
 | `0.19.4` assignment-backed omitted-phase defaults | Generated projects consume the runtime compiler through the umbrella `solverforge` crate; CLI-managed scalar-group phases already use explicit grouped `first_fit`. | Covered by the runtime target upgrade. The hard-first required batch and deferred rematch policy are runtime-owned and do not require a new CLI flag or template branch. | Preserve the explicit CLI-managed phase contract and let omitted-phase projects inherit the `0.19.4` runtime defaults. | Scalar-group config assertions, registry-only generated-app compilation, and upstream required-assignment runtime tests. |
 | `0.19.5` runtime fixes (cancellation retention, score-history fill, complete Clarke-Wright construction) | Generated projects consume the runtime through the umbrella `solverforge` crate; the retained cancellation and local-search paths are exercised by the scalar and mixed runtime/browser scenarios. The CVRP list profile has generator, projection, and conflict-validation coverage only; no generated CVRP app is built or solved. | Covered by the runtime target upgrade. These are runtime-owned bug fixes and require no CLI flag, template branch, or compatibility path. | Keep the generated model and config contracts unchanged and validate every shell plus scalar, list, and mixed runtime pipelines against `0.25.0`. | Registry-only scaffold checks, seeded scalar/mixed generated solves, browser lifecycle tests, and CVRP generation/projection assertions (no generated CVRP runtime solve today). |
 | `0.31.2` default search effort, optional-assignment budget and fixed-fleet completion | Generated projects declare no `[[phases]]`, so the runtime's new accepted-move counts, cost-weighted family union, time-budgeted optional assignment pass and Clarke-Wright list completion apply through the version pin. `resolvedPhasePlan` projects every plan attribute verbatim, including `weighting` and `time_budget_seconds`. | Covered by the runtime target upgrade. These are runtime-owned defaults and need no CLI flag, template branch, or `solver.toml` key. | Keep the neutral `solver.toml` phase-free so new apps inherit the measured defaults. | The neutral runtime pipeline and the Playwright scenarios solve the untouched `solver.toml` through the default pipeline against `0.31.2`, the browser mixed scenario under the new list accepted count and weighted union. The scalar, mixed and MCP runtime pipelines pin explicit phases and do not exercise the new defaults. The optional-assignment time budget and fixed-fleet Clarke-Wright completion are not exercised: no generated scenario declares optional assignments under a time limit or strict savings hooks. |
+| `0.31.5`..`0.32.1` required-assignment cursor, join retention, list ruin recreate and k-opt changes | Generated projects declare no `[[phases]]` and no join filters beyond the skeletons, so these runtime changes apply through the version pin. | Covered by the runtime target upgrade; no CLI surface or template change. | None. | Generated-app compile checks for every shell; the neutral runtime pipeline and the browser mixed scenario solve the untouched scaffold `solver.toml`, and only the browser mixed scenario runs the list defaults on a real model. |
 | Current construction heuristic catalog | The neutral scaffold declares no phases and inherits the runtime's model-aware construction; the internal list template keeps `list_cheapest_insertion`; `config set` stays generic. CLI-generated scalar-group phases select grouped `first_fit`. | Do not mirror every variant in scaffold defaults. | Document which upstream heuristics need opt-in model hooks; the commented example in the neutral `solver.toml` shows an explicit `first_fit` construction plus local search. | Docs/audit assertions only unless a preset command is added. |
 | Immutable runtime compilation and resolved selector policy | Generated planning macros and `solver.toml` enter the canonical 0.25.0 runtime compiler; the templates do not assemble phases directly. | Covered by the runtime dependency upgrade. This is runtime-owned architecture, not a new scaffold family or compatibility path. | Keep the generated model and config contracts unchanged and validate every shell plus scalar, list, and mixed runtime pipelines against `0.25.0`. | Registry-only scaffold checks, seeded scalar/mixed generated solves, and browser lifecycle tests. |
 | `0.19.6` entity pinning (`#[planning_pin]`) | Not emitted by the CLI. The neutral scaffold declares no pin field and no `generate` surface writes `#[planning_pin]`; the attribute is user-authored domain metadata. The CLI's managed-block rewrites and model-contract check leave it in place: a generated app with a hand-added `#[planning_pin] bool` field passes `solverforge check` and, once `solverforge generate data` re-renders the seed with the new field, `cargo check` against the published `0.24.0` registry (re-checked 2026-11-03). Sample data seeds that bool as `idx % 2 == 0`, so half the sample entities start pinned. | Covered by the runtime target upgrade as opt-in domain metadata. Pinning is a per-entity modeling decision, not a scaffold family or a neutral default. | No scaffold change. Keep the neutral scaffold pin-free; if pinning is ever exposed it belongs in an explicit post-scaffold modeling command, in the same class as scalar groups and conflict repairs. | Generated-app `solverforge check` and registry-only `cargo check` with a hand-added pin field. Pinned solve semantics stay runtime-owned and are not exercised by this suite. |
@@ -391,7 +423,7 @@ without turning the neutral scaffold into a domain-specific demo.
 | Selector telemetry without conflict-repair counters (`0.24.0`) | The selector DTO no longer carries `conflictRepair*`; the run-level `TelemetryDto` keeps the six counters because `SolverTelemetry` does. | Covered as part of the full compact telemetry contract; dropping selector keys is a breaking wire change. | Keep the projection one-to-one with the runtime telemetry types. | Scaffold source assertions and the scalar runtime pipeline's full aggregate telemetry checks. |
 | `SolverEventReceiver` from `SolverManager::solve` (`0.24.0`) | The retained job store holds the `SolverEventReceiver`. | Covered by the runtime dependency upgrade. | None. | Generated-app compile checks and the retained-lifecycle runtime, MCP, and browser pipelines. |
 | MCP shell runtime features (`0.24.0` `verbose-logging` enables `console`) | The MCP shell enables only `serde`; web, API, and CLI keep `serde`, `console`, and `verbose-logging`. | Covered. `console` writes the banner to stdout, the stdio MCP channel. | None. | Scaffold dependency assertions and the MCP pipeline's byte-level stdio purity phase. |
-| Planning solution score types (`ParseableScore` requirement) | `generate score|solution` accepts `HardSoftScore`, `HardSoftDecimalScore`, `HardMediumSoftScore`, and `SoftScore` and rejects `BendableScore`, which `0.25.0` cannot parse. | Covered by refusal. A `BendableScore` project could never compile (E0277). | Revisit when upstream implements `ParseableScore` for `BendableScore`. | Score validator tests and generated-app compile checks for the accepted types. |
+| Planning solution score types (`ParseableScore` requirement) | `generate score|solution` accepts `HardSoftScore`, `HardSoftDecimalScore`, `HardMediumSoftScore`, `SoftScore`, and `BendableScore<H, S>` (`H`, `S` at least 1), written back as `BendableScore<H, S>`. | Covered. `0.31.3` implements `ParseableScore` for `BendableScore`; a web scaffold switched to `BendableScore<1, 2>` compiles and solves on `0.32.1`. | None. | Score validator tests and the scaffold score-rewrite tests, which `cargo check` a `HardMediumSoftScore` and a `BendableScore<1, 2>` project. |
 | Scalar-group target ownership in construction (`0.24.0` runtime rejection) | `generate scalar-group` refuses a user-authored scalar construction phase that reaches an assignment-owned target (untargeted, or matching `entity_class`/`variable_name`), naming the phase path and how to scope it. | Covered by refusal; candidate groups and list heuristics are unaffected. | None. | Solver-config ordering unit tests with scoped user phases. |
 | Snapshot analysis gated on `constraint_match_enabled` (`0.25.0` `SolverManagerError::SnapshotAnalysisDisabled`) | Web/API routes return `409 Conflict`; the MCP server reports invalid params. The neutral `solver.toml` declares no `[score_director]`, so analysis stays enabled by default. | Covered. | None. | Generated-app compile checks for every shell (the error match is exhaustive) and the runtime pipelines' analysis calls. |
 | Unknown-key rejection in solver configuration (`0.24.0`) | Not covered: `solverforge check` and `config set` validate the settings they document but do not reject unknown `solver.toml` keys, so a typo passes `check` and fails the job at its first solve. | Gap, open. | Extend the CLI-private `solver.toml` validation to the runtime's accepted key set without linking `solverforge-config`. | Validator tests against the runtime parser's accepted and rejected keys. |
@@ -406,7 +438,7 @@ without turning the neutral scaffold into a domain-specific demo.
 
 ## Recommended Follow-Up Implementation Slice
 
-The current starter-safe 0.31.2 surface is implemented, apart from the
+The current starter-safe 0.32.1 surface is implemented, apart from the
 unknown-key `solver.toml` validation gap recorded in the matrix. The next high-value slice
 is domain-specific documentation and executable examples, not more neutral
 scaffold defaults.
@@ -423,9 +455,9 @@ scaffold defaults.
 
 ## Implementation Status
 
-- Release state: `solverforge 0.31.2` is published on crates.io and matches
+- Release state: `solverforge 0.32.1` is published on crates.io and matches
   the live upstream release checkout and this generated target. The
-  `0.19.8..0.31.2` line is source-carrying (grouped-scalar search/perf work,
+  `0.19.8..0.32.1` line is source-carrying (grouped-scalar search/perf work,
   the `0.20.3` search-order hooks, the `0.21.0` scoring `group_by` joins, the
   `0.21.2` selector-subgraph edge rebase fix, the `0.21.3` precedence route
   delta fix, the `0.22.0` grouped-stream accumulator-kernel rework, the
@@ -438,7 +470,10 @@ scaffold defaults.
   `0.30.0` cross-owner cascading shadows, the `0.31.0` list element groups and
   joint cascading groups, the `0.31.1` list-shadow row rescoring, and the
   `0.31.2` default search effort, construction budget and fixed-fleet
-  completion), and the published crate, the `v0.31.2` tag,
+  completion, the `0.31.3` parseable `BendableScore`, the `0.31.4`
+  contiguous list ruin, the `0.31.5` required-assignment cursor, the `0.32.0`
+  join-retention rework, and the `0.32.1` list ruin and k-opt search
+  changes), and the published crate, the `v0.32.1` tag,
   and this
   generated target are the same code. Registry-only validation is therefore authoritative.
   `SF_USE_LOCAL_PATCHES=1` is only for an explicit future coordinated prerelease
@@ -539,7 +574,7 @@ scaffold defaults.
   help says: unary is `for_each` + `filter` + `penalize` for both hardness
   levels, reward is `for_each` + `filter` + `reward`, and pair filters out
   unassigned entities before a `joiner::equal` self-join (each unordered pair
-  once; `0.31.2` has no `for_each_unique_pair`) and selects conflicts with a
+  once; `0.32.1` has no `for_each_unique_pair`) and selects conflicts with a
   filter.
 - Changed: the neutral `solver.toml` declares no `[[phases]]` and defers to the
   runtime's model-aware default pipeline; its explicit phases remain as a
@@ -569,7 +604,7 @@ Any implementation from this audit should pass:
 - focused parser/generator/app-spec tests for the new metadata;
 - scaffold contract tests proving fresh generated projects include only the
   opt-in scalar-group surface requested by the user;
-- generated app `cargo check` against the published `0.31.2` registry target;
+- generated app `cargo check` against the published `0.32.1` registry target;
 - runtime pipeline coverage only if the new command claims actual solving
   behavior;
 - `SF_USE_LOCAL_PATCHES=1` only for an explicit future sibling-checkout
