@@ -21,7 +21,7 @@ Required Rust version: `1.95` or later.
 
 Current generated projects target:
 
-- `solverforge 0.31.2`
+- `solverforge 0.32.1`
 - `solverforge-ui 0.9.1` for the web shell
 - `solverforge-maps 2.3.3` for the web shell
 - `rmcp 3.9.0` for the MCP shell
@@ -279,7 +279,7 @@ Generated apps should behave like production references:
   snapshot revision
 - status, snapshot, and SSE payloads expose every compact SolverForge telemetry
   aggregate and phase/selector/move/applied-move breakdown; the six
-  `conflictRepair*` counters are run-level only, because SolverForge `0.31.2`
+  `conflictRepair*` counters are run-level only, because SolverForge `0.32.1`
   `SelectorTelemetry` does not carry them
 - telemetry carries `resolvedPhasePlan`, the phase plan the solve resolved and
   ran, once the solve ends (`null` before that)
@@ -349,7 +349,7 @@ functions that panic with the function name and the
 - `--reward`: `for_each` + `filter(reward_condition)` + `reward`
 - `--pair`: `for_each` + `filter` (variable assigned) + `join(joiner::equal(key))`
   self-join, which yields each unordered pair once, + `filter(pair_condition)`
-  + `penalize`; SolverForge `0.31.2` has no `for_each_unique_pair`
+  + `penalize`; SolverForge `0.32.1` has no `for_each_unique_pair`
 
 Weight helpers return the unit penalty or reward. A solve that reaches a
 placeholder fails: the job ends `FAILED` and the panic names the file and
@@ -447,7 +447,7 @@ Current scenario policy:
   legacy client, and byte-level stdio stdout purity during a solve, all with
   parallel evaluation enabled
 
-SolverForge `0.31.2` uses list variables for ordered sequences and routes. Both
+SolverForge `0.32.1` uses list variables for ordered sequences and routes. Both
 generated-app end-to-end suites start and observe the real mixed scalar/list
 path.
 
