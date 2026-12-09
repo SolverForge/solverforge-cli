@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.0](https://github.com/SolverForge/solverforge-cli/compare/v4.2.2...v4.3.0) (2026-12-09)
+
+
+### Features
+
+* **scaffold:** target SolverForge 0.32.1 ([fb2fe16](https://github.com/SolverForge/solverforge-cli/commit/fb2fe165264468133dec8d2642814a9bdd4cd4ca))
+* **score:** accept BendableScore in generate score and generate solution ([dd8b9a3](https://github.com/SolverForge/solverforge-cli/commit/dd8b9a3e96f6b738bea2efa989070ea4ca1609e6))
+
+
 ## [4.2.2](https://github.com/SolverForge/solverforge-cli/compare/v4.2.1...v4.2.2) (2026-11-21)
 
 
