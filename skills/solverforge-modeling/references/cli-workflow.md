@@ -45,8 +45,8 @@ solverforge generate score <Type>
   the API/DTF references.
 
 Score types: `HardSoftScore` (default), `HardSoftDecimalScore`,
-`HardMediumSoftScore`, `SoftScore`. `BendableScore<N, M>` is rejected because
-the runtime target has no `ParseableScore` for it.
+`HardMediumSoftScore`, `SoftScore`, `BendableScore<H, S>` (at least one hard
+and one soft level; quote it in the shell).
 
 ## Facts and entities
 

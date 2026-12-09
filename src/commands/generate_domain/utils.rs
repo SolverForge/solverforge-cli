@@ -7,6 +7,7 @@ pub(crate) const KNOWN_SCORE_TYPES: &[&str] = &[
     "HardSoftDecimalScore",
     "HardMediumSoftScore",
     "SoftScore",
+    "BendableScore<H, S>",
 ];
 
 pub(crate) fn snake_to_pascal(name: &str) -> String {
@@ -43,19 +44,13 @@ pub(crate) fn pluralize(name: &str) -> String {
     }
 }
 
-pub(crate) fn validate_score_type(score: &str) -> CliResult {
+/// Returns the score type in the form generated code spells it:
+/// `BendableScore<2, 3>` for any spacing of a bendable score.
+pub(crate) fn validate_score_type(score: &str) -> CliResult<String> {
     if is_supported_score_type(score) {
-        Ok(())
-    } else if parse_bendable_score(score.trim()).is_some() {
-        // A planning solution's score must implement ParseableScore, which the
-        // runtime target does not provide for BendableScore; accepting it
-        // would generate a project that cannot compile.
-        Err(CliError::general(format!(
-            "score type '{}' is not supported: SolverForge {} planning solutions require a ParseableScore, and BendableScore does not implement it\n\nKnown score types: {}",
-            score.trim(),
-            crate::scaffold_target::RUNTIME_CRATE_VERSION,
-            KNOWN_SCORE_TYPES.join(", ")
-        )))
+        Ok(score.trim().to_string())
+    } else if let Some((hard, soft)) = parse_bendable_score(score.trim()) {
+        Ok(format!("BendableScore<{hard}, {soft}>"))
     } else {
         Err(CliError::InvalidScoreType {
             score: score.to_string(),

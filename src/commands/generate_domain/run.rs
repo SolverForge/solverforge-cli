@@ -308,7 +308,8 @@ fn print_diff_verbose(before: &str, after: &str) {
 
 pub fn run_solution(name: &str, score: &str) -> CliResult {
     validate_name(name)?;
-    validate_score_type(score)?;
+    let score = validate_score_type(score)?;
+    let score = score.as_str();
 
     let domain_dir = Path::new("src/domain");
     ensure_domain_dir(domain_dir)?;
@@ -495,7 +496,8 @@ pub fn destroy_variable(field: &str, entity: &str) -> CliResult {
 }
 
 pub fn run_score(score_type: &str) -> CliResult {
-    validate_score_type(score_type)?;
+    let score_type = validate_score_type(score_type)?;
+    let score_type = score_type.as_str();
 
     let domain_dir = Path::new("src/domain");
     if !domain_dir.exists() {

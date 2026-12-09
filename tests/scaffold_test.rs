@@ -1632,8 +1632,27 @@ fn test_generate_solution_replaces_neutral_scaffold_and_cargo_check_passes() {
 
 #[test]
 fn test_generate_score_rewrites_constraints_and_contract_files() {
+    assert_generate_score_rewrites(
+        "test_generate_score_rewrites_all_surfaces",
+        "HardMediumSoftScore",
+        "HardMediumSoftScore",
+    );
+}
+
+#[test]
+fn test_generate_bendable_score_rewrites_and_cargo_check_passes() {
+    assert_generate_score_rewrites(
+        "test_generate_bendable_score",
+        "BendableScore<1,2>",
+        "BendableScore<1, 2>",
+    );
+}
+
+/// Switches a fresh scaffold to `score_arg` with `generate score`, then
+/// requires every score-typed surface to spell `expected` and the project to
+/// compile.
+fn assert_generate_score_rewrites(project_name: &str, score_arg: &str, expected: &str) {
     let tmp = tempfile::tempdir().expect("failed to create temp dir");
-    let project_name = "test_generate_score_rewrites_all_surfaces";
 
     let scaffold_status = cli_command()
         .args([
@@ -1673,7 +1692,7 @@ fn test_generate_score_rewrites_constraints_and_contract_files() {
     assert!(constraint_status.success(), "generate constraint failed");
 
     let score_status = cli_command()
-        .args(["generate", "score", "HardMediumSoftScore"])
+        .args(["generate", "score", score_arg])
         .current_dir(&project_dir)
         .output()
         .expect("failed to run solverforge generate score");
@@ -1696,7 +1715,7 @@ fn test_generate_score_rewrites_constraints_and_contract_files() {
         }
         let content = std::fs::read_to_string(&path).unwrap();
         assert!(
-            content.contains("HardMediumSoftScore"),
+            content.contains(expected),
             "{} should reference the new score: {content}",
             path.display()
         );
@@ -1715,24 +1734,24 @@ fn test_generate_score_rewrites_constraints_and_contract_files() {
     let plan_rs =
         std::fs::read_to_string(project_dir.join("src").join("domain").join("plan.rs")).unwrap();
     assert!(
-        plan_rs.contains("Option<HardMediumSoftScore>"),
+        plan_rs.contains(&format!("Option<{expected}>")),
         "solution should carry the new score: {plan_rs}"
     );
     let solver_service =
         std::fs::read_to_string(project_dir.join("src").join("solver").join("service.rs")).unwrap();
     assert!(
-        solver_service.contains("HardMediumSoftScore") && !solver_service.contains("HardSoftScore"),
+        solver_service.contains(expected) && !solver_service.contains("HardSoftScore"),
         "solver service should carry the new score: {solver_service}"
     );
     let dto_rs =
         std::fs::read_to_string(project_dir.join("src").join("api").join("dto.rs")).unwrap();
     assert!(
-        dto_rs.contains("HardMediumSoftScore") && !dto_rs.contains("HardSoftScore"),
+        dto_rs.contains(expected) && !dto_rs.contains("HardSoftScore"),
         "DTOs should carry the new score: {dto_rs}"
     );
     let app_spec = std::fs::read_to_string(project_dir.join("solverforge.app.toml")).unwrap();
     assert!(
-        app_spec.contains("HardMediumSoftScore"),
+        app_spec.contains(expected),
         "app spec should record the new score: {app_spec}"
     );
 

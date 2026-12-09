@@ -153,8 +153,8 @@ construction phase covers the group.
 
 - `SoftScore` has no hard level: only `--soft` constraints are allowed.
 - `generate score <Type>` must name a supported type, or the CLI rejects it.
-  `BendableScore<N, M>` is rejected: SolverForge `0.31.2` has no
-  `ParseableScore` for it, which `#[planning_solution]` requires.
+  `BendableScore<H, S>` needs at least one hard and one soft level; quote it
+  in the shell (`solverforge generate score 'BendableScore<1, 2>'`).
 
 ## `solverforge.app.toml` is a projection, not an input
 

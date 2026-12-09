@@ -333,11 +333,10 @@ warning, not an error, so the user can define it afterward.
 ## Score Types
 
 `generate score` and `generate solution --score` accept `HardSoftScore`,
-`HardSoftDecimalScore`, `HardMediumSoftScore`, and `SoftScore`.
-`BendableScore` is rejected: `#[planning_solution]` requires a
-`ParseableScore`, and SolverForge `0.31.2` does not implement it for
-`BendableScore`. Score rewrites change only the bare type name inside `use`
-items.
+`HardSoftDecimalScore`, `HardMediumSoftScore`, `SoftScore`, and
+`BendableScore<H, S>` with `H` and `S` at least 1, normalized to
+`BendableScore<H, S>`. Score rewrites change only the bare type name inside
+`use` items.
 
 ## Constraint Skeletons
 

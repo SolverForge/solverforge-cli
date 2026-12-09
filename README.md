@@ -197,9 +197,9 @@ Core commands:
   `chrono::Weekday::Mon` and `chrono::Utc` for the chrono types that have no
   `Default`.
 - `generate score` and `generate solution --score` accept `HardSoftScore`,
-  `HardSoftDecimalScore`, `HardMediumSoftScore`, and `SoftScore`.
-  `BendableScore` is rejected because `#[planning_solution]` requires a
-  `ParseableScore`, which SolverForge `0.31.2` does not implement for it.
+  `HardSoftDecimalScore`, `HardMediumSoftScore`, `SoftScore`, and
+  `BendableScore<H, S>` with at least one hard and one soft level. A bendable
+  score is written back as `BendableScore<H, S>` whatever its spacing.
 - `solverforge generate scalar-group|conflict-repair` wires opt-in model
   resources by exact ID.
 - `solverforge destroy fact|entity|variable|constraint|solution|scalar-group|conflict-repair`
