@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.1](https://github.com/SolverForge/solverforge-cli/compare/v4.3.0...v4.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **scaffold:** target SolverForge 0.32.2 ([310a073](https://github.com/SolverForge/solverforge-cli/commit/310a0735eb740034852b7ebbfe896554c2560688))
+
+
 ## [4.3.0](https://github.com/SolverForge/solverforge-cli/compare/v4.2.2...v4.3.0) (2026-12-09)
 
 
