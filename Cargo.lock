@@ -1754,9 +1754,9 @@ dependencies = [
 
 [[package]]
 name = "solverforge-config"
-version = "0.32.1"
+version = "0.32.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5893137ee49b9706f42a0ea4295f6ea78d283a535a9ddcd04f8ebf9c59341949"
+checksum = "cb74f164c763303dbf3fddf97c14e69aebb26e6e6b6c0c6d6d257e05c23bd407"
 dependencies = [
  "serde",
  "thiserror",
