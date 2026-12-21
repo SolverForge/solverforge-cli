@@ -149,6 +149,18 @@ Every generated placeholder panics with its function and file name. The
 project still passes `check` and builds, but any solve that reaches a
 placeholder ends `FAILED`; replace them before running a solve.
 
+## Semantics
+
+```bash
+solverforge generate semantics <collection> [--place LAT,LON | --place-via FIELD:COLLECTION] \
+  [--start-place … | --start-place-via …] [--end-place … | --end-place-via …] \
+  [--arrival F] [--start F] [--end F | --duration F] [--time-unit seconds|minutes|datetime] \
+  [--time-epoch relative|unix] [--late CONSTRAINT]
+```
+
+Writes `[semantics.<collection>]` in `solverforge.app.toml`, validated against
+the domain; see `semantics.md`.
+
 ## Data
 
 ```bash
@@ -223,6 +235,7 @@ solverforge destroy --yes fact <name>
 solverforge destroy --yes solution
 solverforge destroy --yes scalar-group <name>
 solverforge destroy --yes conflict-repair <id>
+solverforge destroy --yes semantics <collection> [--role place|start-place|end-place|time|late]
 ```
 
 Destroy re-renders the affected managed blocks and projections. It blocks when a

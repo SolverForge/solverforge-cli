@@ -87,6 +87,7 @@ test-quick:
 test-scaffold:
 	@printf -- "$(PROGRESS) Running scaffold contract tests...\n"
 	@cargo test --test scaffold_test -- --nocapture --test-threads=1 && \
+		cargo test --locked --test semantics_test && \
 		printf -- "$(GREEN)$(CHECK) Scaffold tests passed$(RESET)\n" || \
 		(printf -- "$(RED)$(CROSS) Scaffold tests failed$(RESET)\n" && exit 1)
 
@@ -129,6 +130,7 @@ test-full: banner
 	@cargo test --locked --test network_retry_test
 	@printf -- "$(PROGRESS) Phase 3/5: scaffold contract tests...\n"
 	@cargo test --test scaffold_test -- --nocapture --test-threads=1
+	@cargo test --locked --test semantics_test
 	@printf -- "$(PROGRESS) Phase 4/5: runtime pipeline tests...\n"
 	@cargo test --test runtime_pipeline_test -- --nocapture --test-threads=1
 	@cargo test --test runtime_mcp_pipeline_test -- --nocapture --test-threads=1
@@ -191,6 +193,7 @@ ci-local: banner
 	@$(MAKE) clippy --no-print-directory
 	@printf -- "$(PROGRESS) Step 4/5: scaffold contract tests...\n"
 	@cargo test --test scaffold_test -- --nocapture --test-threads=1 && \
+		cargo test --locked --test semantics_test && \
 		printf -- "$(GREEN)$(CHECK) Scaffold tests passed$(RESET)\n"
 	@printf -- "$(PROGRESS) Step 5/5: runtime pipeline tests...\n"
 	@cargo test --test runtime_pipeline_test -- --nocapture --test-threads=1 && \
@@ -205,6 +208,7 @@ pre-release: banner
 	@$(MAKE) clippy --no-print-directory
 	@printf -- "$(PROGRESS) Running scaffold contract tests...\n"
 	@cargo test --test scaffold_test -- --nocapture --test-threads=1 && \
+		cargo test --locked --test semantics_test && \
 		printf -- "$(GREEN)$(CHECK) Scaffold tests passed$(RESET)\n"
 	@printf -- "$(PROGRESS) Running runtime pipeline tests...\n"
 	@cargo test --test runtime_pipeline_test -- --nocapture --test-threads=1 && \

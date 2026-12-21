@@ -19,6 +19,7 @@ Current scaffold policy:
 - users shape the app afterward through facts, entities, solution/score metadata, variables, constraints, and generated data
 - generated docs and CLI version output must distinguish CLI version from scaffold runtime/UI target
 - `scalar` and `list` are the only planning variable kinds accepted by the public CLI and app-spec projection
+- `[semantics.<collection>]` in `solverforge.app.toml` declares domain meaning only (`place`, `start_place`, `end_place`, `time`, `late`); it is written by `generate semantics`, never inferred from Rust, survives every sync, rejects unknown keys (no colours, layouts or renderer names), and `check` validates it against the parsed domain
 - scalar variables accept either a fact-collection range or a validated non-negative half-open countable range and expose current candidate/nearby/construction hook metadata; list variables expose current domain, distance, route/savings, ownership, construction-order, precedence, and solution-trait metadata
 - ordered sequences and routes use list variables; do not model sequence topology as a scalar predecessor field
 - `standard` is a demo size label only; do not reintroduce it as a variable kind or scaffold family

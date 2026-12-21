@@ -202,15 +202,25 @@ Core commands:
   score is written back as `BendableScore<H, S>` whatever its spacing.
 - `solverforge generate scalar-group|conflict-repair` wires opt-in model
   resources by exact ID.
-- `solverforge destroy fact|entity|variable|constraint|solution|scalar-group|conflict-repair`
-  removes generated resources and rewrites the app spec/UI projection.
+- `solverforge generate semantics <collection>` declares what a collection's
+  records are in `[semantics.<collection>]` of `solverforge.app.toml`: a
+  `place` (`--place lat,lon` or `--place-via field:collection`), a list
+  owner's `start_place`/`end_place`, `time` fields (`--arrival`, `--start`,
+  `--end` or `--duration`, `--time-unit seconds|minutes|datetime`), and the
+  constraint that makes a record `late`. The Rust domain is not touched; tools
+  such as SolverForge Studio draw route maps and timelines from it. Each write
+  is validated against the parsed domain and refused when a field,
+  collection, or constraint is missing or has the wrong type.
+- `solverforge destroy fact|entity|variable|constraint|solution|scalar-group|conflict-repair|semantics`
+  removes generated resources and rewrites the app spec/UI projection;
+  `destroy semantics <collection> --role <role>` removes one role.
   `destroy fact` and `destroy entity` refuse, before writing anything, while
   other source under `src/` still names the type or streams its collection;
   the error lists the dependent files and the `destroy constraint` commands
   for dependent constraints.
 - `solverforge check`, `solverforge info`, and `solverforge routes` inspect the
   generated project. `check` is structural: it validates managed blocks, the
-  domain model, model resources, and `solver.toml`, and says that it did not
+  domain model, model resources, semantics, and `solver.toml`, and says that it did not
   compile the project; run `cargo build` for a build verdict. `routes`
   applies only to web/API shells and lists every method of a chained router
   (`get(...).delete(...)`) and `.route(` calls that span several lines.

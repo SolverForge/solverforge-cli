@@ -277,6 +277,20 @@ numeric field (`slot`/`index`) to the fact and read it in `fact_join_key`.
 verified implementations, plus the `hard_weight` / `one_hard` / `one_soft` /
 `zero` weight vocabulary and the score-type caveats.
 
+## Step 5b — Declare what the records are
+
+When records have places or times, declare them in `solverforge.app.toml` so
+tools draw the plan as a route map or a timeline instead of a generic board.
+The Rust domain is not touched. See `references/semantics.md`.
+
+```bash
+solverforge generate semantics locations --place lat,lon
+solverforge generate semantics visits --place-via location_idx:locations \
+  --arrival arrival --duration service_minutes --time-unit minutes --late late_visit
+solverforge generate semantics vehicles --start-place-via depot_idx:locations \
+  --end-place-via depot_idx:locations
+```
+
 ## Step 6 — Generate demo data
 
 ```bash
@@ -427,4 +441,5 @@ small conventional commits if the user asks for commits.
 | `references/verification.md` | `check` vs compile vs real solve vs per-constraint tests; the API smoke flow and helper script; explaining a plan from framework analysis. |
 | `references/gotchas.md` | Managed blocks, compiler-owned files, ordering traps, score-type limits, hard-constraint and precompute traps. |
 | `references/advanced-resources.md` | Countable ranges, scalar hooks, list metadata, scalar groups, conflict repair, candidate traces, parallel evaluation. |
+| `references/semantics.md` | Declaring places, times and lateness in `solverforge.app.toml` so tools draw routes and timelines; roles, types and refusals. |
 | `references/routing-and-maps.md` | When and how to use `solverforge-maps` for road-network travel times, matrices, and route geometry. |

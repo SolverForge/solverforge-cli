@@ -1,6 +1,8 @@
 use std::fs;
 use std::path::Path;
 
+use crate::app_spec;
+use crate::commands::generate_constraint::domain::list_constraints;
 use crate::commands::generate_constraint::{
     parse_domain, validate_constraint_mod_source, ConstraintSources, CONSTRAINTS_ASSEMBLE_PATH,
     CONSTRAINTS_MOD_PATH,
@@ -11,6 +13,7 @@ use crate::managed_block;
 use crate::model_contract::{ContractSeverity, ModelContract};
 use crate::module_manifest;
 use crate::output;
+use crate::semantics::{self, DomainView};
 use crate::solver_config;
 
 const ENTITY_TEMPLATE_PATH: &str = ".solverforge/templates/entity.rs.tmpl";
@@ -218,6 +221,25 @@ pub fn run() -> CliResult {
                         }
                     }
                     Err(err) => errors.push(format!("Cannot validate model resources: {err}")),
+                }
+
+                if Path::new(app_spec::APP_SPEC_PATH).exists() {
+                    match app_spec::load() {
+                        Ok(spec) if !spec.semantics.is_empty() => {
+                            output::print_status("check", "semantics");
+                            match list_constraints(Path::new(".")) {
+                                Ok(constraints) => {
+                                    let view = DomainView::load(&domain, domain_dir, &constraints);
+                                    errors.extend(semantics::validate(&spec.semantics, &view));
+                                }
+                                Err(err) => {
+                                    errors.push(format!("Cannot validate semantics: {err}"))
+                                }
+                            }
+                        }
+                        Ok(_) => {}
+                        Err(err) => errors.push(err.to_string()),
+                    }
                 }
             }
             Err(err) => errors.push(format!("Cannot parse domain model: {err}")),

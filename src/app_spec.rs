@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -7,8 +8,9 @@ use crate::commands::generate_constraint::domain::{list_constraints, parse_domai
 use crate::error::{CliError, CliResult};
 use crate::list_variable_metadata::ListVariableMetadata;
 use crate::scalar_variable_hooks::ScalarVariableHooks;
+use crate::semantics::CollectionSemantics;
 
-const APP_SPEC_PATH: &str = "solverforge.app.toml";
+pub(crate) const APP_SPEC_PATH: &str = "solverforge.app.toml";
 const UI_MODEL_PATH: &str = "static/generated/ui-model.json";
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -33,6 +35,11 @@ pub struct AppSpec {
     pub scalar_groups: Vec<ScalarGroupSpec>,
     #[serde(default)]
     pub conflict_repairs: Vec<ConflictRepairSpec>,
+    /// What each collection's records are in the world, keyed by plural.
+    /// Declared through `solverforge generate semantics`; never inferred from
+    /// Rust, so a sync keeps it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub semantics: BTreeMap<String, CollectionSemantics>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

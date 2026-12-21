@@ -248,6 +248,12 @@ projections. It tracks:
   domain/hook metadata
 - constraint modules
 - scalar groups and conflict repairs by exact ID
+- `[semantics.<collection>]`: what records are in the world (`place`,
+  `start_place`, `end_place`, `time`, `late`), declared through
+  `generate semantics`, never inferred from Rust and kept by every sync;
+  `check` validates each named field, reference, and constraint against the
+  parsed domain, and `destroy fact|entity` refuses while semantics still name
+  the collection
 
 For the web shell, `static/generated/ui-model.json` is derived from the app
 spec and current domain parsing. API, CLI, and MCP shells do not create

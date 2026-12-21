@@ -94,6 +94,7 @@ pub fn run_entity(name: &str, skip_confirm: bool) -> CliResult {
         })?;
 
     model_contract::ensure_entity_has_no_scalar_group_targets(&pascal)?;
+    crate::commands::semantics::ensure_undeclared("entity", &pascal, &entity.field_name)?;
     ensure_type_is_unreferenced_in_source(
         "entity",
         &domain,
@@ -195,6 +196,7 @@ pub fn run_fact(name: &str, skip_confirm: bool) -> CliResult {
         })?;
 
     ensure_fact_collection_is_unreferenced(&domain, fact.field_name.as_str(), &fact.item_type)?;
+    crate::commands::semantics::ensure_undeclared("fact", &pascal, &fact.field_name)?;
     ensure_type_is_unreferenced_in_source(
         "fact",
         &domain,
@@ -606,6 +608,19 @@ pub fn run_scalar_group(name: &str, skip_confirm: bool) -> CliResult {
     }
 
     crate::commands::model_resource::destroy_scalar_group(name)
+}
+
+pub fn run_semantics(
+    collection: &str,
+    role: Option<crate::commands::semantics::SemanticsRole>,
+    skip_confirm: bool,
+) -> CliResult {
+    if !confirm_destroy("semantics", collection, skip_confirm)? {
+        output::print_skip(&format!("semantics {}", collection));
+        return Ok(());
+    }
+
+    crate::commands::semantics::run_destroy(collection, role)
 }
 
 pub fn run_conflict_repair(name: &str, skip_confirm: bool) -> CliResult {

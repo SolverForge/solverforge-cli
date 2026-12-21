@@ -14,6 +14,7 @@ mod output;
 mod rc;
 mod scaffold_target;
 mod scalar_variable_hooks;
+mod semantics;
 mod solver_config;
 mod source_format;
 mod template;
@@ -358,6 +359,69 @@ enum GenerateResource {
         after_help = "Examples:\n  solverforge generate conflict-repair required_assignment --provider repair_required_assignment"
     )]
     ConflictRepair(Box<ConflictRepairArgs>),
+    /// Declare what a collection's records are: place, time, lateness (solverforge.app.toml)
+    #[command(
+        after_help = "Examples:\n  solverforge generate semantics locations --place lat,lon\n  solverforge generate semantics visits --place-via location_idx:locations --arrival arrival --duration service_minutes --time-unit minutes --late late_visit\n  solverforge generate semantics vehicles --start-place-via depot_idx:locations --end-place-via depot_idx:locations\n  solverforge generate semantics shifts --start start --end end --time-unit datetime"
+    )]
+    Semantics(Box<SemanticsArgs>),
+}
+
+#[derive(Args)]
+struct SemanticsArgs {
+    /// Collection plural as in the planning solution (e.g. visits)
+    collection: String,
+
+    /// Coordinates on the record: LAT_FIELD,LON_FIELD in degrees
+    #[arg(long, value_name = "LAT,LON")]
+    place: Option<String>,
+
+    /// The place of a referenced record: FIELD:COLLECTION (index or #[planning_id])
+    #[arg(long, value_name = "FIELD:COLLECTION")]
+    place_via: Option<String>,
+
+    /// Where a list owner starts: LAT_FIELD,LON_FIELD
+    #[arg(long, value_name = "LAT,LON")]
+    start_place: Option<String>,
+
+    /// Where a list owner starts, by reference: FIELD:COLLECTION
+    #[arg(long, value_name = "FIELD:COLLECTION")]
+    start_place_via: Option<String>,
+
+    /// Where a list owner ends: LAT_FIELD,LON_FIELD
+    #[arg(long, value_name = "LAT,LON")]
+    end_place: Option<String>,
+
+    /// Where a list owner ends, by reference: FIELD:COLLECTION
+    #[arg(long, value_name = "FIELD:COLLECTION")]
+    end_place_via: Option<String>,
+
+    /// Field holding the arrival time (a shadow variable is fine)
+    #[arg(long, value_name = "FIELD")]
+    arrival: Option<String>,
+
+    /// Field holding the start time
+    #[arg(long, value_name = "FIELD")]
+    start: Option<String>,
+
+    /// Field holding the end time (exclusive with --duration)
+    #[arg(long, value_name = "FIELD")]
+    end: Option<String>,
+
+    /// Field holding the duration, in --time-unit (seconds for datetime)
+    #[arg(long, value_name = "FIELD")]
+    duration: Option<String>,
+
+    /// How time fields count: seconds, minutes, or datetime
+    #[arg(long, value_enum)]
+    time_unit: Option<semantics::TimeUnit>,
+
+    /// Zero of numeric times: relative (the plan's own zero) or unix
+    #[arg(long, value_enum)]
+    time_epoch: Option<semantics::Epoch>,
+
+    /// Constraint whose matches on a record mean it is late
+    #[arg(long, value_name = "CONSTRAINT")]
+    late: Option<String>,
 }
 
 #[derive(Args)]
@@ -608,6 +672,15 @@ enum DestroyResource {
         /// Exact constraint ID to remove
         name: String,
     },
+    /// Remove a collection's semantics, or one role of it
+    Semantics {
+        /// Collection plural (e.g. visits)
+        collection: String,
+
+        /// Remove only this role
+        #[arg(long, value_enum)]
+        role: Option<commands::semantics::SemanticsRole>,
+    },
 }
 
 fn main() {
@@ -825,6 +898,40 @@ fn main() {
                     skip_solver_config,
                 })
             }
+            GenerateResource::Semantics(args) => {
+                let SemanticsArgs {
+                    collection,
+                    place,
+                    place_via,
+                    start_place,
+                    start_place_via,
+                    end_place,
+                    end_place_via,
+                    arrival,
+                    start,
+                    end,
+                    duration,
+                    time_unit,
+                    time_epoch,
+                    late,
+                } = *args;
+                commands::semantics::run_generate(commands::semantics::SemanticsRequest {
+                    collection,
+                    place,
+                    place_via,
+                    start_place,
+                    start_place_via,
+                    end_place,
+                    end_place_via,
+                    arrival,
+                    start,
+                    end,
+                    duration,
+                    time_unit,
+                    time_epoch,
+                    late,
+                })
+            }
         },
         Command::Destroy {
             yes,
@@ -854,6 +961,10 @@ fn main() {
             yes,
             resource: DestroyResource::ConflictRepair { name },
         } => commands::destroy::run_conflict_repair(&name, yes),
+        Command::Destroy {
+            yes,
+            resource: DestroyResource::Semantics { collection, role },
+        } => commands::destroy::run_semantics(&collection, role, yes),
         Command::Server { port, debug } => {
             resolve_server_port(port, env_port().as_deref(), rc.port)
                 .and_then(|port| commands::server::run(port, debug))

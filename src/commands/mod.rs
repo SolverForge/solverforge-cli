@@ -8,6 +8,7 @@ pub mod info;
 pub mod model_resource;
 pub mod new;
 pub mod routes;
+pub mod semantics;
 pub mod server;
 pub mod sf_config;
 pub mod test;
