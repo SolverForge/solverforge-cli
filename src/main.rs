@@ -295,7 +295,7 @@ enum GenerateResource {
     },
     /// Scaffold a problem fact struct in src/domain/
     #[command(
-        after_help = "Examples:\n  solverforge generate fact employee\n  solverforge generate fact location --field \"lat:f64\" --field \"lng:f64\""
+        after_help = "Examples:\n  solverforge generate fact employee\n  solverforge generate fact location --field \"lat:i64\" --field \"lon:i64\""
     )]
     Fact {
         /// Fact name in snake_case (e.g. employee)

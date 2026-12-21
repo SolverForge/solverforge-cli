@@ -121,11 +121,14 @@ forbid.
 | --- | --- | --- |
 | `String` | labels, ids, categories | `"<stem>-<field>-<idx>"` |
 | `i32`, `i64` | counts, weights, priorities | `(idx % 7) - 2`, `(idx % 11) - 5` |
-| `f32`, `f64` | coordinates, durations, loads | `(idx % 9) * 1.25`, `(idx % 13) * 1.25` |
 | `bool` | flags | `idx % 2 == 0` |
 | `usize` | external indexes, slots | `idx + 1` |
 | `Option<T>` | optional data | `None` |
 | `Vec<T>` | inline lists | `vec![]` |
+
+Facts and entities derive `Eq` (entities `Hash` too), so `f32`/`f64` are
+refused: store coordinates as `i64` microdegrees (degrees × 1,000,000),
+durations in whole seconds or minutes, and loads in the smallest whole unit.
 
 These sample formulas are fixed by the CLI. If a constraint depends on field
 values having a particular relationship (e.g. demand exceeding capacity), the

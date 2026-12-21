@@ -1,7 +1,7 @@
 use super::{
     field_types::{
-        add_chrono_dependency, field_type_imports, reject_duplicate_fields, undefined_domain_types,
-        uses_chrono,
+        add_chrono_dependency, field_type_imports, reject_duplicate_fields, reject_float_fields,
+        undefined_domain_types, uses_chrono,
     },
     generators::{generate_entity, generate_fact, generate_solution},
     run::remove_neutral_scaffold,
@@ -1132,6 +1132,24 @@ fn test_reject_duplicate_fields_names_the_builtin() {
         reject_duplicate_fields("entity", &fields(&[("id", "String")]), &["id"]).is_err(),
         "entity --field id must be rejected"
     );
+}
+
+#[test]
+fn test_reject_float_fields_names_the_field_and_the_integer_unit() {
+    for ty in ["f64", "f32", "Option<f64>", "Vec<f32>", "(f64,f64)"] {
+        let err = reject_float_fields("problem fact", &fields(&[("lat", ty)]))
+            .expect_err("a float field must be rejected")
+            .to_string();
+        assert!(
+            err.contains(&format!("'lat:{ty}'")) && err.contains("derives Eq"),
+            "unexpected error: {err}"
+        );
+    }
+    assert!(reject_float_fields(
+        "problem fact",
+        &fields(&[("lat", "i64"), ("f64s", "usize")])
+    )
+    .is_ok());
 }
 
 #[test]

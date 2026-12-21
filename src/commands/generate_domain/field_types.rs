@@ -93,6 +93,26 @@ pub(crate) fn reject_duplicate_fields(
     Ok(())
 }
 
+/// Rejects float `--field` types on a fact or entity: `#[problem_fact]`
+/// derives `Eq` and `#[planning_entity]` derives `Eq` and `Hash`, which
+/// `f32`/`f64` do not implement, so the generated struct could never compile.
+pub(crate) fn reject_float_fields(kind: &str, fields: &[(String, String)]) -> CliResult {
+    for (name, ty) in fields {
+        let float = ty
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .any(|word| word == "f32" || word == "f64");
+        if float {
+            return Err(CliError::with_hint(
+                format!(
+                    "--field '{name}:{ty}' holds a float, and a {kind} derives Eq, which f32/f64 do not implement"
+                ),
+                "store it as an integer in a fixed unit: coordinates in microdegrees (lat:i64 = degrees × 1,000,000), durations in seconds or minutes, loads in the smallest whole unit",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Bare (unqualified) type names referenced by a field type, in source order.
 /// Path-qualified segments such as `chrono::NaiveDate` and lifetimes are
 /// skipped because they need no import.

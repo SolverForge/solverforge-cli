@@ -76,6 +76,7 @@ pub fn run_entity(
     let mut entity_builtins = vec!["id"];
     entity_builtins.extend(planning_variable);
     field_types::reject_duplicate_fields("entity", &parsed_fields, &entity_builtins)?;
+    field_types::reject_float_fields("planning entity", &parsed_fields)?;
 
     let domain_dir = Path::new("src/domain");
     ensure_domain_dir(domain_dir)?;
@@ -138,6 +139,7 @@ pub fn run_fact(name: &str, fields: &[String], force: bool, pretend: bool) -> Cl
     validate_name(name)?;
     let parsed_fields = parse_fields(fields)?;
     field_types::reject_duplicate_fields("fact", &parsed_fields, &["id", "name"])?;
+    field_types::reject_float_fields("problem fact", &parsed_fields)?;
 
     let domain_dir = Path::new("src/domain");
     ensure_domain_dir(domain_dir)?;
@@ -1236,8 +1238,6 @@ fn default_value_for_type(ty_name: &str) -> String {
         "u64" => "(idx as u64) + 1".to_string(),
         "i32" => "((idx % 7) as i32) - 2".to_string(),
         "i64" => "((idx % 11) as i64) - 5".to_string(),
-        "f32" => "((idx % 9) as f32) * 1.25".to_string(),
-        "f64" => "((idx % 13) as f64) * 1.25".to_string(),
         "bool" => "idx % 2 == 0".to_string(),
         _ if ty_name.starts_with("Option<") => "None".to_string(),
         _ if ty_name.starts_with("Vec<") => "vec![]".to_string(),

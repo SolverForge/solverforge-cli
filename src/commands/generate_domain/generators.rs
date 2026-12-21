@@ -280,7 +280,6 @@ fn extra_field_test_args(extra_fields: &[(String, String)]) -> String {
         .iter()
         .map(|(_, t)| match t.as_str() {
             "String" | "&str" => ", \"test\".to_string()".to_string(),
-            "f32" | "f64" => ", 0.0".to_string(),
             "bool" => ", false".to_string(),
             _ if t.starts_with("Option<") => ", None".to_string(),
             _ => format!(", {}", non_default_value(t).unwrap_or("Default::default()")),
