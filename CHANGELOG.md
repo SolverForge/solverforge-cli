@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.4.0](https://github.com/SolverForge/solverforge-cli/compare/v4.3.1...v4.4.0) (2026-12-21)
+
+
+### Features
+
+* declare domain semantics in solverforge.app.toml ([db4fed7](https://github.com/SolverForge/solverforge-cli/commit/db4fed7375b18f80382aaa584faeba90b9855360))
+
+
+### Bug Fixes
+
+* declare semantic coordinates as integer microdegrees ([d3990d1](https://github.com/SolverForge/solverforge-cli/commit/d3990d116ad926ebc82f2fa013683c6cb1e44e67))
+* refuse float fields on facts and entities ([5e4587e](https://github.com/SolverForge/solverforge-cli/commit/5e4587e5409f18baf3029fb002760a0fd672278d))
+
+
 ## [4.3.1](https://github.com/SolverForge/solverforge-cli/compare/v4.3.0...v4.3.1) (2026-12-17)
 
 
