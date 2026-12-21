@@ -6,7 +6,8 @@ fn coordinates_take_two_fields() {
         coordinates("place", "lat, lon").unwrap(),
         Place::Coordinates(Coordinates {
             lat: "lat".into(),
-            lon: "lon".into()
+            lon: "lon".into(),
+            unit: CoordinateUnit::Microdegrees,
         })
     );
     let error = coordinates("place", "lat").unwrap_err().to_string();

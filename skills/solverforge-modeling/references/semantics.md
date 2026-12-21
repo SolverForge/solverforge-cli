@@ -14,7 +14,7 @@ constraints are generated, then run `solverforge check`.
 ## Commands
 
 ```bash
-# coordinates on the record, in degrees (f64 or f32, optional allowed)
+# coordinates on the record: integer microdegrees (i64 or i32, optional allowed)
 solverforge generate semantics locations --place lat,lon
 
 # the place of another record: its index (usize) or its #[planning_id]
@@ -46,18 +46,23 @@ collection.
 
 | Role | Shape | Rules |
 | --- | --- | --- |
-| `place` | `{ lat, lon }` or `{ via, collection }` | coordinates are `f64`/`f32`; a reference reaches coordinates in one step |
+| `place` | `{ lat, lon, unit }` or `{ via, collection }` | coordinates are `i64`/`i32` with `unit = "microdegrees"`; a reference reaches coordinates in one step |
 | `start_place`, `end_place` | same as `place` | only on an entity that owns a list variable |
 | `time` | `{ arrival?, start?, end?, duration?, unit, epoch? }` | `arrival` or `start` required; `end` or `duration`, not both |
 | `late` | constraint ID | names a generated constraint |
 
 Time units: `seconds` and `minutes` count from `epoch` (`relative`, the plan's
-own zero, by default; or `unix`) and take integer or float fields. `datetime`
+own zero, by default; or `unix`) and take integer fields. `datetime`
 takes `NaiveDateTime` or ISO `String` fields; its `duration` is whole seconds.
 
 A computed time (arrival along a route) must already be a field of the record,
 usually a cascading shadow variable. Semantics name existing fields; they never
 compute anything.
+
+Facts and entities derive `Eq` (entities `Hash` too), which `f32`/`f64` do not
+implement, so no field of one is a float. Store coordinates in microdegrees
+(degrees × 1,000,000: Bergamo is `lat = 45_698_264`, `lon = 9_677_270`) and
+durations or loads in whole units.
 
 Semantics are domain meaning only: no colours, layouts or renderer names. Unknown
 keys are rejected.
@@ -68,6 +73,7 @@ keys are rejected.
 [semantics.locations.place]
 lat = "lat"
 lon = "lon"
+unit = "microdegrees"
 
 [semantics.visits]
 late = "late_visit"

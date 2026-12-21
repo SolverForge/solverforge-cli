@@ -371,7 +371,7 @@ struct SemanticsArgs {
     /// Collection plural as in the planning solution (e.g. visits)
     collection: String,
 
-    /// Coordinates on the record: LAT_FIELD,LON_FIELD in degrees
+    /// Coordinates on the record: LAT_FIELD,LON_FIELD, integers in microdegrees (degrees × 1,000,000)
     #[arg(long, value_name = "LAT,LON")]
     place: Option<String>,
 

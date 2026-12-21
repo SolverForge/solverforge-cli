@@ -204,7 +204,8 @@ Core commands:
   resources by exact ID.
 - `solverforge generate semantics <collection>` declares what a collection's
   records are in `[semantics.<collection>]` of `solverforge.app.toml`: a
-  `place` (`--place lat,lon` or `--place-via field:collection`), a list
+  `place` (`--place lat,lon` in integer microdegrees, or
+  `--place-via field:collection`), a list
   owner's `start_place`/`end_place`, `time` fields (`--arrival`, `--start`,
   `--end` or `--duration`, `--time-unit seconds|minutes|datetime`), and the
   constraint that makes a record `late`. The Rust domain is not touched; tools

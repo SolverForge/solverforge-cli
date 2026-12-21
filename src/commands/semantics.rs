@@ -9,7 +9,8 @@ use crate::commands::generate_constraint::domain::{list_constraints, parse_domai
 use crate::error::{CliError, CliResult};
 use crate::output;
 use crate::semantics::{
-    self, CollectionSemantics, Coordinates, DomainView, Epoch, Place, Reference, Time, TimeUnit,
+    self, CollectionSemantics, CoordinateUnit, Coordinates, DomainView, Epoch, Place, Reference,
+    Time, TimeUnit,
 };
 
 /// One `generate semantics` call: every role given replaces that role.
@@ -47,6 +48,7 @@ fn coordinates(flag: &str, raw: &str) -> CliResult<Place> {
         [lat, lon] if !lat.is_empty() && !lon.is_empty() => Ok(Place::Coordinates(Coordinates {
             lat: lat.to_string(),
             lon: lon.to_string(),
+            unit: CoordinateUnit::Microdegrees,
         })),
         _ => Err(CliError::with_hint(
             format!("--{flag} expects LAT_FIELD,LON_FIELD, got '{raw}'"),

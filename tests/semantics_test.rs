@@ -72,7 +72,7 @@ fn test_semantics_declare_places_times_and_lateness_without_touching_rust() {
     let dir = tmp.path().join("rounds");
     for args in [
         &[
-            "generate", "fact", "location", "--field", "lat:f64", "--field", "lon:f64",
+            "generate", "fact", "location", "--field", "lat:i64", "--field", "lon:i64",
         ][..],
         &[
             "generate",

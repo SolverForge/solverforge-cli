@@ -56,10 +56,21 @@ pub enum Place {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Coordinates {
-    /// Latitude field, in degrees.
+    /// Latitude field.
     pub lat: String,
-    /// Longitude field, in degrees.
+    /// Longitude field.
     pub lon: String,
+    /// What the fields count. SolverForge facts and entities derive `Eq`
+    /// (entities `Hash` too), which floats do not implement, so coordinates
+    /// are stored as integers.
+    pub unit: CoordinateUnit,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CoordinateUnit {
+    /// Degrees × 1,000,000 (Bergamo is lat 45_698_264, lon 9_677_270).
+    Microdegrees,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -220,11 +231,10 @@ fn unwrap_option(ty: &str) -> (bool, &str) {
     (false, ty)
 }
 
-const COORDINATE_TYPES: &[&str] = &["f64", "f32"];
+// Facts and entities derive `Eq`, so no field of one is a float.
+const COORDINATE_TYPES: &[&str] = &["i64", "i32"];
 const INDEX_TYPES: &[&str] = &["usize"];
-const NUMBER_TYPES: &[&str] = &[
-    "i64", "i32", "i16", "u64", "u32", "u16", "usize", "isize", "f64", "f32",
-];
+const NUMBER_TYPES: &[&str] = &["i64", "i32", "i16", "u64", "u32", "u16", "usize", "isize"];
 const DATETIME_TYPES: &[&str] = &["NaiveDateTime", "chrono::NaiveDateTime", "String"];
 
 /// Every problem with `semantics` against the domain, one line each.

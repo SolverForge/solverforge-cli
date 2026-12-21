@@ -27,7 +27,7 @@ fn domain() -> DomainView {
             item_type: "Location".into(),
             entity: false,
             lists: vec![],
-            fields: Ok(vec![id("id", "String"), f("lat", "f64"), f("lon", "f64")]),
+            fields: Ok(vec![id("id", "String"), f("lat", "i64"), f("lon", "i64")]),
         },
     );
     collections.insert(
@@ -74,7 +74,7 @@ fn parse(raw: &str) -> BTreeMap<String, CollectionSemantics> {
 
 const ROUTES: &str = r#"
 [semantics.locations]
-place = { lat = "lat", lon = "lon" }
+place = { lat = "lat", lon = "lon", unit = "microdegrees" }
 
 [semantics.visits]
 late = "late_visit"
@@ -118,7 +118,7 @@ fn a_reference_may_name_the_target_planning_id() {
     let semantics = parse(
         r#"
 [semantics.locations]
-place = { lat = "lat", lon = "lon" }
+place = { lat = "lat", lon = "lon", unit = "microdegrees" }
 [semantics.visits]
 place = { via = "location_id", collection = "locations" }
 "#,
@@ -131,7 +131,7 @@ fn every_wrong_reference_is_reported() {
     let semantics = parse(
         r#"
 [semantics.depots]
-place = { lat = "lat", lon = "lon" }
+place = { lat = "lat", lon = "lon", unit = "microdegrees" }
 
 [semantics.visits]
 late = "late_delivery"
@@ -139,7 +139,7 @@ place = { via = "due", collection = "locations" }
 time = { end = "missing", duration = "service", unit = "seconds" }
 
 [semantics.locations]
-start_place = { lat = "lat", lon = "lon" }
+start_place = { lat = "lat", lon = "lon", unit = "microdegrees" }
 "#,
     );
     let errors = validate(&semantics, &domain()).join("\n");
@@ -201,22 +201,25 @@ time = { start = "due", duration = "service", unit = "datetime", epoch = "unix" 
 }
 
 #[test]
-fn coordinates_must_be_floats() {
+fn coordinates_are_integer_microdegrees() {
     let semantics = parse(
         r#"
 [semantics.visits]
-place = { lat = "service", lon = "arrival" }
+place = { lat = "location_idx", lon = "id", unit = "microdegrees" }
 "#,
     );
     let errors = validate(&semantics, &domain()).join("\n");
     assert!(
-        errors.contains("Visit.service is i64; a latitude must be one of f64, f32"),
+        errors.contains("Visit.location_idx is usize; a latitude must be one of i64, i32"),
         "{errors}"
     );
     assert!(
-        errors.contains("Visit.arrival is Option<i64>; a longitude must be one of f64, f32"),
+        errors.contains("Visit.id is String; a longitude must be one of i64, i32"),
         "{errors}"
     );
+    let unitless: Result<CollectionSemantics, _> =
+        toml::from_str("place = { lat = \"lat\", lon = \"lon\" }");
+    assert!(unitless.is_err(), "coordinates name their unit");
 }
 
 #[test]
