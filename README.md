@@ -148,6 +148,7 @@ Generated projects use managed block markers as the canonical CLI edit points.
 Domain exports, solution collections, entity variables, constraint modules, and
 constraint calls must retain their `@solverforge:begin ...` /
 `@solverforge:end ...` regions for later `generate` and `destroy` commands.
+The generator reads `.solverforge/templates/fact.rs.tmpl` for facts.
 Project-local `.solverforge/templates/entity.rs.tmpl` and
 `.solverforge/templates/solution.rs.tmpl` overrides are supported only when
 they emit those same canonical managed blocks.
@@ -227,7 +228,8 @@ Core commands:
   (`get(...).delete(...)`) and `.route(` calls that span several lines.
 - `solverforge connect` prints ready-to-paste MCP client configuration for an
   MCP-shell project (stdio command plus Streamable HTTP URL for Claude Code,
-  Claude Desktop, Cursor, VS Code, and other clients). `--write vscode` merges
+  Claude Desktop, Cursor, VS Code, and other clients). `--write` accepts
+  `vscode`, `cursor`, `claude`, and `opencode`. `--write vscode` merges
   the project entry into `.vscode/mcp.json`; global client files are printed
   with their path instead of being modified.
 - `solverforge config show|set` reads and writes non-phase `solver.toml`
@@ -351,14 +353,15 @@ constraint's `name`, `weightMultiplier` (the bound constraint weight, a
 
 The SolverForge runtime can score each local-search step's candidates on several
 cores while one coordinator keeps the sequential acceptance order. Generated
-`solver.toml` files document the setting and leave it off:
+`solver.toml` files leave the explicit count commented out. Omission selects
+`auto`, which chooses sequential or parallel evaluation per step. To request four:
 
 ```bash
 solverforge config set move_thread_count.count 4
 ```
 
-At fixed work (a seeded, step-bounded solve) the parallel run reaches the same
-solution, score, and logical counters as the sequential one. Candidates
+For reproducible comparisons, fix the seed, step budget and evaluator count,
+especially for ruin and recreate or custom move providers. Candidates
 evaluated ahead of the decision point and then discarded are reported as
 `movesSpeculative` in the run totals and per phase, and as the
 `discarded_speculative` candidate-trace disposition. The effective evaluator

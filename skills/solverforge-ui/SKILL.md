@@ -198,7 +198,8 @@ backend behind a geospatial UI.
 
 ## Worked examples to imitate
 
-The `solverforge-usecases` repo holds four finished apps. Read the one closest
+The [use-case catalog](https://github.com/SolverForge/solverforge-usecases)
+has nine apps. The four below also have hosted examples. Read the one closest
 to your shape and copy its *structure*, not its domain:
 
 | Shape | Example | What to study |

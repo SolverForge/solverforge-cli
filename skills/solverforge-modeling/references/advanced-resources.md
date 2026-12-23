@@ -139,9 +139,9 @@ solverforge config set move_thread_count.count 4
 `check` and `config set` accept only `"auto"`, `"none"`, or `{ count = N }`;
 the app embeds `solver.toml` and would otherwise fail its first solve.
 
-- One coordinator keeps the sequential acceptance order, so a seeded,
-  step-bounded solve reaches the same solution and logical counters as the
-  sequential run. Do not treat a thread count as a quality knob.
+- One coordinator keeps the sequential acceptance order. Fix seed, step budget
+  and evaluator count when comparing runs, especially for ruin and recreate
+  or custom providers. Do not treat a thread count as a quality knob.
 - Candidates evaluated ahead of the decision point and discarded show up as
   `telemetry.movesSpeculative` (run totals and each entry of
   `telemetry.phases`) and as the `discarded_speculative` trace disposition.

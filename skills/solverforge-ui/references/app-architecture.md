@@ -236,8 +236,11 @@ Text is rendered as text by default. The only opt-in HTML fields are:
 | `SF.el(tag, attrs, …)` | `attrs.unsafeHtml` |
 | `SF.createModal` | `config.unsafeBody` |
 | `SF.createTabs` | `tabs[].content.unsafeHtml` |
-| `SF.createTable` | `cells[].unsafeHtml` |
+| `SF.createTable` | `rows[][].unsafeHtml` |
 | `SF.gantt.create` | `unsafePopupHtml`, `columns[].render(task).unsafeHtml` |
+
+Pass a trusted cell as `rows: [[{ unsafeHtml: "<strong>Ready</strong>" }]]`.
+Pass user input as a plain string so the table renders it as text.
 
 Use them only with trusted content, and run any backend string through
 `SF.escHtml` first. Prefer building DOM nodes for analysis tables, as
